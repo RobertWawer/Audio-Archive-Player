@@ -98,19 +98,50 @@ def fmt(sec):
 
 
 def tags(path):
+    """Read descriptive tags and technical audio properties with Mutagen."""
     try:
         f = MutagenFile(path, easy=True)
-        t = f.tags if f and f.tags else {}
+        if not f:
+            return {}
+        t = f.tags if f.tags else {}
         def g(*names):
             for n in names:
                 v = t.get(n)
                 if v is not None:
                     return str(v[0] if isinstance(v, list) else v)
             return ""
-        return {"artist": g("artist"), "albumartist": g("albumartist"),
-                "album": g("album"), "title": g("title"),
-                "date": g("date", "originaldate", "year"), "genre": g("genre"),
-                "track": g("tracknumber"), "disc": g("discnumber")}
+
+        info = f.info
+        mime = (getattr(f, "mime", None) or [])
+        mime_text = mime[0] if mime else ""
+        codec_map = {
+            "audio/mpeg": "MP3", "audio/flac": "FLAC",
+            "audio/aac": "AAC", "audio/mp4": "AAC / MP4",
+            "audio/ogg": "Ogg", "audio/opus": "Opus",
+            "audio/wav": "WAV", "audio/x-wav": "WAV",
+            "audio/wavpack": "WavPack", "audio/ape": "APE",
+            "audio/aiff": "AIFF",
+        }
+        codec = codec_map.get(mime_text, "")
+        if not codec:
+            codec = type(info).__name__.removesuffix("Info") or "Nieznany"
+        bitrate = getattr(info, "bitrate", None)
+        if not bitrate:
+            bitrate = getattr(info, "bitrate_nominal", None)
+        sample_rate = getattr(info, "sample_rate", None)
+        channels = getattr(info, "channels", None)
+        bit_depth = getattr(info, "bits_per_sample", None)
+        return {
+            "artist": g("artist"), "albumartist": g("albumartist"),
+            "album": g("album"), "title": g("title"),
+            "date": g("date", "originaldate", "year"), "genre": g("genre"),
+            "track": g("tracknumber"), "disc": g("discnumber"),
+            "codec": codec,
+            "bitrate": f"{round(bitrate / 1000)} kb/s" if bitrate else "—",
+            "sample_rate": f"{sample_rate / 1000:g} kHz" if sample_rate else "—",
+            "channels": {1: "Mono", 2: "Stereo"}.get(channels, f"{channels} kanałów" if channels else "—"),
+            "bit_depth": f"{bit_depth} bit" if bit_depth else "—",
+        }
     except Exception:
         return {}
 
@@ -1129,7 +1160,10 @@ class Player(App):
         self.query_one("#details", Static).update(
             f"{name}\n\nArtist: {t.get('artist','')}\nAlbum Artist: {t.get('albumartist','')}\n"
             f"Album: {t.get('album','')}\nTitle: {t.get('title','')}\nYear: {t.get('date','')}\n"
-            f"Genre: {t.get('genre','')}\nTrack: {t.get('track','')}\nDisc: {t.get('disc','')}"
+            f"Genre: {t.get('genre','')}\nTrack: {t.get('track','')}\nDisc: {t.get('disc','')}\n\n"
+            f"Format: {t.get('codec','—')}\nBitrate: {t.get('bitrate','—')}\n"
+            f"Sample rate: {t.get('sample_rate','—')}\nChannels: {t.get('channels','—')}\n"
+            f"Bit depth: {t.get('bit_depth','—')}"
         )
         artist = t.get("artist")
         title = t.get("title") or name
