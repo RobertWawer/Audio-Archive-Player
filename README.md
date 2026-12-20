@@ -1,4 +1,4 @@
-# Audio Archive Player v0.5.8
+# Audio Archive Player v0.5.9
 
 ## Ustawienia
 
@@ -64,6 +64,9 @@ python .\audio_player.py "D:\Audio\Moja kolekcja"
 Podczas cofania się z katalogu kursor wraca na katalog, z którego wyszliśmy. Po wyjściu z archiwum kursor wraca na to archiwum na liście plików.
 
 
-## Informacje techniczne audio (v0.5.8)
+## Informacje techniczne audio (v0.5.9)
+
+W wersji 0.5.9 poprawiono odczyt plików audio bez tagów opisowych (np. ID3).
+W takich plikach nadal wyświetlane są dostępne parametry techniczne.
 
 Panel informacji o aktualnie odtwarzanym pliku pokazuje teraz również format/kodek, bitrate, częstotliwość próbkowania, liczbę kanałów i głębię bitową, o ile dany format udostępnia te dane. Parametry są odczytywane przez Mutagen; brakujące wartości są oznaczane kreską.

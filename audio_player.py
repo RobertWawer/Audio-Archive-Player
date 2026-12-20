@@ -101,7 +101,9 @@ def tags(path):
     """Read descriptive tags and technical audio properties with Mutagen."""
     try:
         f = MutagenFile(path, easy=True)
-        if not f:
+        # Mutagen objects can be falsey when the file has no descriptive tags.
+        # Only None means that the file format was not recognized.
+        if f is None:
             return {}
         t = f.tags if f.tags else {}
         def g(*names):
@@ -115,7 +117,9 @@ def tags(path):
         mime = (getattr(f, "mime", None) or [])
         mime_text = mime[0] if mime else ""
         codec_map = {
-            "audio/mpeg": "MP3", "audio/flac": "FLAC",
+            "audio/mpeg": "MP3", "audio/mp3": "MP3",
+            "audio/x-mp3": "MP3", "audio/x-mpeg": "MP3",
+            "audio/mpg": "MP3", "audio/flac": "FLAC",
             "audio/aac": "AAC", "audio/mp4": "AAC / MP4",
             "audio/ogg": "Ogg", "audio/opus": "Opus",
             "audio/wav": "WAV", "audio/x-wav": "WAV",
